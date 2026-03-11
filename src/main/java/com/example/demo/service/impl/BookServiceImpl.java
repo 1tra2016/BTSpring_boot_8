@@ -1,7 +1,9 @@
 package com.example.demo.service.impl;
 
 import com.example.demo.dto.request.BookCreateDTO;
+import com.example.demo.dto.request.BookUpdateStockDTO;
 import com.example.demo.entity.Book;
+import com.example.demo.exception.ResourceNotFoundException;
 import com.example.demo.repository.BookRepository;
 import com.example.demo.service.BookService;
 import jakarta.transaction.Transactional;
@@ -21,8 +23,8 @@ public class BookServiceImpl implements BookService {
 
     private final String UPLOAD_DIR = System.getProperty("user.dir") + "/uploads/";
 
-
-    public Book createBook(BookCreateDTO dto) throws IOException {
+    @Override
+    public Book createBook(BookCreateDTO dto) {
 
         MultipartFile file = dto.getCoverImage();
 
@@ -34,13 +36,28 @@ public class BookServiceImpl implements BookService {
         }
 
         File dest = new File(UPLOAD_DIR + fileName);
-        file.transferTo(dest);
+        try{
+            file.transferTo(dest);
+        }catch (IOException e) {
+            throw new RuntimeException("file upload failed" );
+        }
 
         Book book = new Book();
         book.setTitle(dto.getTitle());
         book.setAuthor(dto.getAuthor());
         book.setStock(dto.getStock());
         book.setCoverUrl(fileName);
+
+        return bookRepository.save(book);
+    }
+
+    @Override
+    public Book updateBook(Long id, BookUpdateStockDTO dto) {
+
+        Book book = bookRepository.findById(id)
+                .orElseThrow(() -> new ResourceNotFoundException("Book not found with id: " + id));
+
+        book.setStock(dto.getStock());
 
         return bookRepository.save(book);
     }
