@@ -5,8 +5,7 @@ import com.example.demo.dto.request.BookUpdateStockDTO;
 import com.example.demo.entity.Book;
 import com.example.demo.exception.ResourceNotFoundException;
 import com.example.demo.repository.BookRepository;
-import com.example.demo.service.BookService;
-import jakarta.transaction.Transactional;
+import com.example.demo.service.IBookService;
 import lombok.AllArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
@@ -17,7 +16,7 @@ import java.util.UUID;
 
 @Service
 @AllArgsConstructor
-public class BookServiceImpl implements BookService {
+public class BookServiceImpl implements IBookService {
 
     private final BookRepository bookRepository;
 
@@ -60,5 +59,13 @@ public class BookServiceImpl implements BookService {
         book.setStock(dto.getStock());
 
         return bookRepository.save(book);
+    }
+
+    @Override
+    public Book getBookById(Long id) {
+
+        return bookRepository.findById(id)
+                .orElseThrow(() ->
+                        new ResourceNotFoundException("Book not found with id: " + id));
     }
 }

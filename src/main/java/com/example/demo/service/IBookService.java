@@ -5,11 +5,10 @@ import com.example.demo.dto.request.BookUpdateStockDTO;
 import com.example.demo.entity.Book;
 import org.springframework.stereotype.Service;
 
-import java.io.IOException;
-
 @Service
 
-public interface BookService {
+public interface IBookService {
     Book createBook(BookCreateDTO dto);
     Book updateBook(Long id, BookUpdateStockDTO dto);
+    Book getBookById(Long id);
 }
